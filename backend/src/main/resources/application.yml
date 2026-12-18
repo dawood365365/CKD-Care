@@ -1,0 +1,77 @@
+spring:
+  application:
+    name: ckd-care
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/ckdcare}
+    username: ${DB_USERNAME:ckdcare}
+    password: ${DB_PASSWORD:ckdcare}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none   # schema is owned by Flyway (db/migration)
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  ai:
+    model:
+      chat: openai            # Groq exposes an OpenAI-compatible API, so Spring AI's OpenAI client is pointed at Groq
+      embedding: transformers # Groq has no embedding API: embeddings are computed locally (ONNX, all-MiniLM-L6-v2)
+    openai:
+      # Only the guideline assistant uses the hosted model; patient data is never sent (IdentifierGuard).
+      base-url: ${GROQ_BASE_URL:https://api.groq.com/openai/v1}
+      api-key: ${GROQ_API_KEY:not-configured}
+      chat:
+        options:
+          model: ${GROQ_CHAT_MODEL:qwen/qwen3.8-27b}
+          temperature: 0.2
+          max-tokens: 900
+    embedding:
+      transformer:
+        cache:
+          directory: ${CKD_MODEL_CACHE:${java.io.tmpdir}/ckd-care-models}
+    vectorstore:
+      pgvector:
+        table-name: guideline_chunks
+        initialize-schema: true
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 384
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+  servlet:
+    session:
+      timeout: 15m
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}
+  forward-headers-strategy: framework
+
+ckd:
+  admin:
+    username: ${CKD_ADMIN_USERNAME:}
+    password: ${CKD_ADMIN_PASSWORD:}
+  demo:
+    # Rich synthetic demo data (accounts + ~15 fictional patients). Never enable with real data.
+    enabled: ${CKD_DEMO_DATA:false}
+    password: ${CKD_DEMO_PASSWORD:Demo@12345}
+  assistant:
+    ingest-on-startup: ${CKD_ASSISTANT_INGEST:true}
+    top-k: 6
+    similarity-threshold: 0.3
+    guideline: classpath:knowledge/KDIGO-2024-CKD-Guideline.pdf
+    source-id: KDIGO-2024-CKD
+    source-title: KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of CKD
+    source-url: https://kdigo.org/guidelines/ckd-evaluation-and-management/
+    protocol-notes: classpath:knowledge/ckd-mbd-protocol-notes.md
+    protocol-source-id: CKD-MBD-PROTOCOL
+    protocol-source-title: Hospital CKD-MBD protocol notes (Recommendations deck, as implemented in CKD Care)
+
+logging:
+  level:
+    org.springframework.ai: WARN
