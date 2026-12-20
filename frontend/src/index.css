@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@import "@fontsource/arimo/400.css";
+@import "@fontsource/arimo/700.css";
+
+/* CKD Care visual identity (Assignment 2): teal primary, slate secondary, blue accent,
+   dark-green navigation with a mint selected state; Arimo throughout; 8 px spacing grid. */
+@theme {
+  --font-sans: "Arimo", Arial, sans-serif;
+
+  --color-brand: #0f766e;        /* primary teal – white text 5.47:1 */
+  --color-brand-dark: #115e59;
+  --color-nav: #133e3b;          /* sidebar – white text 11.8:1 */
+  --color-mint: #bfe6d7;         /* selected nav item */
+  --color-pale: #e5f2ed;
+  --color-paper: #f4f7f6;        /* page background */
+  --color-ink: #1e293b;          /* body text (slate) */
+  --color-muted: #52636b;
+  --color-line: #dce5e2;
+  --color-link: #1d4ed8;         /* accent blue – 6.7:1 on white */
+  --color-warn: #854d0e;
+  --color-warn-bg: #fef3c7;
+  --color-ok: #166534;
+  --color-ok-bg: #dcfce7;
+  --color-err: #b91c1c;
+  --color-err-bg: #fee2e2;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-paper);
+    font-variant-numeric: tabular-nums;
+  }
+  body {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  :focus-visible {
+    outline: 3px solid #fbbf24;
+    outline-offset: 2px;
+  }
+  a {
+    color: var(--color-link);
+  }
+}
