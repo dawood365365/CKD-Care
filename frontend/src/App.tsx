@@ -2,9 +2,15 @@ import { Route, Routes } from 'react-router'
 import { RequireAuth } from './auth/RequireAuth'
 import { AppShell } from './components/layout/AppShell'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { OverviewPage } from './pages/OverviewPage'
+import { PatientDetailPage } from './pages/PatientDetailPage'
+import { PatientFormPage } from './pages/PatientFormPage'
+import { PatientsPage } from './pages/PatientsPage'
 import { RequestAccessPage } from './pages/RequestAccessPage'
 import { SessionExpiredPage } from './pages/SessionExpiredPage'
 import { SignInPage } from './pages/SignInPage'
+
+const CLINICAL = ['JUNIOR', 'ATTENDING'] as const
 
 export function App() {
   return (
@@ -20,6 +26,13 @@ export function App() {
           </RequireAuth>
         }
       >
+        <Route index element={<OverviewPage />} />
+
+        <Route path="patients" element={<RequireAuth roles={[...CLINICAL]}><PatientsPage /></RequireAuth>} />
+        <Route path="patients/new" element={<RequireAuth roles={[...CLINICAL]}><PatientFormPage /></RequireAuth>} />
+        <Route path="patients/:patientId" element={<RequireAuth roles={[...CLINICAL]}><PatientDetailPage /></RequireAuth>} />
+        <Route path="patients/:patientId/edit" element={<RequireAuth roles={[...CLINICAL]}><PatientFormPage /></RequireAuth>} />
+
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
