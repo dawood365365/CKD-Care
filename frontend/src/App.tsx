@@ -6,6 +6,9 @@ import { OverviewPage } from './pages/OverviewPage'
 import { PatientDetailPage } from './pages/PatientDetailPage'
 import { PatientFormPage } from './pages/PatientFormPage'
 import { PatientsPage } from './pages/PatientsPage'
+import { PrescriptionDetailPage } from './pages/PrescriptionDetailPage'
+import { PrescriptionEditorPage } from './pages/PrescriptionEditorPage'
+import { PrescriptionsPage } from './pages/PrescriptionsPage'
 import { RequestAccessPage } from './pages/RequestAccessPage'
 import { ReviewPage } from './pages/ReviewPage'
 import { SessionExpiredPage } from './pages/SessionExpiredPage'
@@ -37,6 +40,9 @@ export function App() {
         <Route path="patients/:patientId/visits/new" element={<RequireAuth roles={[...CLINICAL]}><VisitFormPage /></RequireAuth>} />
         <Route path="visits/:visitId/edit" element={<RequireAuth roles={[...CLINICAL]}><VisitFormPage /></RequireAuth>} />
         <Route path="visits/:visitId/review" element={<RequireAuth roles={[...CLINICAL]}><ReviewPage /></RequireAuth>} />
+        <Route path="visits/:visitId/prescription" element={<RequireAuth roles={[...CLINICAL]}><PrescriptionEditorPage /></RequireAuth>} />
+        <Route path="prescriptions" element={<RequireAuth roles={[...CLINICAL]}><PrescriptionsPage /></RequireAuth>} />
+        <Route path="prescriptions/:prescriptionId" element={<RequireAuth roles={[...CLINICAL]}><PrescriptionDetailPage /></RequireAuth>} />
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>
