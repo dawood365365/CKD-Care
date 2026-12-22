@@ -5,6 +5,7 @@ import { AppShell } from './components/layout/AppShell'
 import { Spinner } from './components/ui/feedback'
 import { AdminApprovalsPage } from './pages/AdminApprovalsPage'
 import { AdminRecordsPage } from './pages/AdminRecordsPage'
+import { AssistantPage } from './pages/AssistantPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { OverviewPage } from './pages/OverviewPage'
 import { PatientDetailPage } from './pages/PatientDetailPage'
@@ -44,6 +45,7 @@ export function App() {
         }
       >
         <Route index element={<OverviewPage />} />
+        <Route path="assistant" element={<AssistantPage />} />
 
         <Route path="patients" element={<RequireAuth roles={[...CLINICAL]}><PatientsPage /></RequireAuth>} />
         <Route path="patients/new" element={<RequireAuth roles={[...CLINICAL]}><PatientFormPage /></RequireAuth>} />
