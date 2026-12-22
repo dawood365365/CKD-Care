@@ -1,0 +1,53 @@
+# CKD Care – one command starts the whole system:  docker compose up --build
+# Open http://localhost:8080 (or APP_PORT). Configuration comes from .env (copy .env.example).
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ckdcare
+      POSTGRES_USER: ckdcare
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ckdcare}
+    ports:
+      - "${DB_PORT:-5433}:5432"   # exposed for local development (backend run from the IDE)
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ckdcare -d ckdcare"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/ckdcare
+      DB_USERNAME: ckdcare
+      DB_PASSWORD: ${DB_PASSWORD:-ckdcare}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_CHAT_MODEL: ${GROQ_CHAT_MODEL:-qwen/qwen3.8-27b}
+      CKD_ADMIN_USERNAME: ${CKD_ADMIN_USERNAME:-}
+      CKD_ADMIN_PASSWORD: ${CKD_ADMIN_PASSWORD:-}
+      CKD_DEMO_DATA: ${CKD_DEMO_DATA:-false}
+      CKD_DEMO_PASSWORD: ${CKD_DEMO_PASSWORD:-Demo@12345}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+    volumes:
+      - model-cache:/app/cache    # local embedding model, downloaded on first start
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8080"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  model-cache:
