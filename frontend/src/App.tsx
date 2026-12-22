@@ -1,6 +1,10 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 import { RequireAuth } from './auth/RequireAuth'
 import { AppShell } from './components/layout/AppShell'
+import { Spinner } from './components/ui/feedback'
+import { AdminApprovalsPage } from './pages/AdminApprovalsPage'
+import { AdminRecordsPage } from './pages/AdminRecordsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { OverviewPage } from './pages/OverviewPage'
 import { PatientDetailPage } from './pages/PatientDetailPage'
@@ -14,6 +18,14 @@ import { ReviewPage } from './pages/ReviewPage'
 import { SessionExpiredPage } from './pages/SessionExpiredPage'
 import { SignInPage } from './pages/SignInPage'
 import { VisitFormPage } from './pages/VisitFormPage'
+
+// Recharts is large: load the trends page on demand.
+const TrendsPage = lazy(() => import('./pages/TrendsPage').then((m) => ({ default: m.TrendsPage })))
+const trends = (
+  <Suspense fallback={<Spinner />}>
+    <TrendsPage />
+  </Suspense>
+)
 
 const CLINICAL = ['JUNIOR', 'ATTENDING'] as const
 
@@ -38,12 +50,16 @@ export function App() {
         <Route path="patients/:patientId" element={<RequireAuth roles={[...CLINICAL]}><PatientDetailPage /></RequireAuth>} />
         <Route path="patients/:patientId/edit" element={<RequireAuth roles={[...CLINICAL]}><PatientFormPage /></RequireAuth>} />
         <Route path="patients/:patientId/visits/new" element={<RequireAuth roles={[...CLINICAL]}><VisitFormPage /></RequireAuth>} />
+        <Route path="patients/:patientId/trends" element={<RequireAuth roles={[...CLINICAL]}>{trends}</RequireAuth>} />
         <Route path="visits/:visitId/edit" element={<RequireAuth roles={[...CLINICAL]}><VisitFormPage /></RequireAuth>} />
         <Route path="visits/:visitId/review" element={<RequireAuth roles={[...CLINICAL]}><ReviewPage /></RequireAuth>} />
         <Route path="visits/:visitId/prescription" element={<RequireAuth roles={[...CLINICAL]}><PrescriptionEditorPage /></RequireAuth>} />
         <Route path="prescriptions" element={<RequireAuth roles={[...CLINICAL]}><PrescriptionsPage /></RequireAuth>} />
         <Route path="prescriptions/:prescriptionId" element={<RequireAuth roles={[...CLINICAL]}><PrescriptionDetailPage /></RequireAuth>} />
+        <Route path="trends" element={<RequireAuth roles={[...CLINICAL]}>{trends}</RequireAuth>} />
 
+        <Route path="admin/approvals" element={<RequireAuth roles={['ADMIN']}><AdminApprovalsPage /></RequireAuth>} />
+        <Route path="admin/records" element={<RequireAuth roles={['ADMIN']}><AdminRecordsPage /></RequireAuth>} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
