@@ -39,6 +39,15 @@ Without `GROQ_API_KEY` the assistant page reports that it is not configured. Eve
 On the first start with a key the backend downloads the small local embedding model (~90 MB, cached in a volume)
 and indexes the guideline into pgvector, which takes a few minutes.
 
+## Public deployment
+
+Live: **<https://172.128.40.126.sslip.io>** (synthetic demo data; demo accounts as above, with the password
+given in the submission).
+
+It runs on an **Azure for Students** virtual machine (Ubuntu 24.04, Standard_B2s) with the same Docker Compose
+file, plus a **Caddy** container that gets a free Let's Encrypt HTTPS certificate for the `sslip.io` host name.
+See [deploy/azure/README.md](deploy/azure/README.md) for the steps.
+
 ## Develop locally
 
 Prerequisites: JDK 21, Node 22+, Docker.
@@ -76,6 +85,7 @@ backend/   Spring Boot API
   resources/db/migration  Flyway schema + drug catalog
 frontend/  React SPA (pages/, components/ui, lib/api.ts)
 docs/      RULES.md (clinical rules, sources, open questions), CONTRIBUTIONS.md
+deploy/azure/  cloud-init template and scripts for the public HTTPS deployment on Azure
 ```
 
 ## Security and privacy
@@ -88,3 +98,18 @@ docs/      RULES.md (clinical rules, sources, open questions), CONTRIBUTIONS.md
 * Secrets come only from `.env`, which git ignores.
 
 See [docs/RULES.md](docs/RULES.md) for the clinical logic.
+
+## Libraries and sources
+
+| Used for | Library or source |
+|---|---|
+| Backend framework | [Spring Boot](https://spring.io/projects/spring-boot), [Spring Security](https://spring.io/projects/spring-security), [Spring Data JPA](https://spring.io/projects/spring-data-jpa) with [Hibernate](https://hibernate.org/), [Lombok](https://projectlombok.org/) |
+| Database migrations | [Flyway](https://github.com/flyway/flyway) |
+| Database | [PostgreSQL](https://www.postgresql.org/), [pgvector](https://github.com/pgvector/pgvector) |
+| Assistant | [Spring AI](https://spring.io/projects/spring-ai), [Groq API](https://console.groq.com/docs), [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) via [ONNX Runtime](https://onnxruntime.ai/), Spring AI PDF document reader ([Apache PDFBox](https://pdfbox.apache.org/)) |
+| Backend tests | [JUnit 5](https://junit.org/junit5/), [AssertJ](https://assertj.github.io/doc/), [Testcontainers](https://testcontainers.com/) |
+| Frontend | [React](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), [Vite](https://vite.dev/), [Tailwind CSS](https://tailwindcss.com/), components in the [shadcn/ui](https://ui.shadcn.com/) style (class-variance-authority, clsx, tailwind-merge), [lucide-react](https://lucide.dev/) icons, [Sonner](https://sonner.emilkowal.ski/) toasts, [Arimo](https://fontsource.org/fonts/arimo) font via Fontsource |
+| Frontend data and forms | [TanStack Query](https://tanstack.com/query), [React Router](https://reactrouter.com/), [React Hook Form](https://react-hook-form.com/), [Zod](https://zod.dev/), [Recharts](https://recharts.org/) |
+| Frontend tests and lint | [Vitest](https://vitest.dev/), [Testing Library](https://testing-library.com/), [jsdom](https://github.com/jsdom/jsdom), [Oxlint](https://oxc.rs/docs/guide/usage/linter) |
+| Deployment | [Docker Compose](https://docs.docker.com/compose/), [nginx](https://nginx.org/), [Caddy](https://caddyserver.com/), [sslip.io](https://sslip.io/), [Azure for Students](https://azure.microsoft.com/free/students/) |
+| Clinical content | KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of CKD; the hospital CKD-MBD protocol notes (see [docs/RULES.md](docs/RULES.md)) |

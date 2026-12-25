@@ -1,0 +1,42 @@
+#cloud-config
+# CKD Care on one Ubuntu 24.04 VM: Docker Compose from the GitHub repository, plus Caddy for
+# automatic HTTPS on <public-ip>.sslip.io. The __PLACEHOLDERS__ are filled in by deploy.sh at
+# deploy time; real secrets are never written into this file or the repository.
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - git
+write_files:
+  - path: /opt/ckd-env
+    permissions: "0600"
+    content: |
+      DB_PASSWORD=__DB_PW__
+      GROQ_API_KEY=__GROQ__
+      CKD_DEMO_DATA=true
+      CKD_DEMO_PASSWORD=__DEMO_PW__
+      SESSION_COOKIE_SECURE=true
+      SITE=__SITE__
+  - path: /opt/ckd-override.yml
+    content: |
+      # Adds a TLS reverse proxy in front of the nginx frontend. Caddy gets a Let's Encrypt
+      # certificate for ${SITE} by itself and redirects HTTP to HTTPS.
+      services:
+        caddy:
+          image: caddy:2
+          restart: unless-stopped
+          ports: ["80:80", "443:443"]
+          command: caddy reverse-proxy --from ${SITE} --to frontend:80
+          volumes: ["caddy-data:/data"]
+          depends_on: [frontend]
+      volumes:
+        caddy-data:
+runcmd:
+  # 4 GB RAM is tight while Maven and Vite build the images; swap avoids out-of-memory kills.
+  - fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  - echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  - systemctl enable --now docker
+  - git clone --depth 1 https://github.com/dawood365365/CKD-Care.git /opt/ckd-care
+  - mv /opt/ckd-env /opt/ckd-care/.env
+  - mv /opt/ckd-override.yml /opt/ckd-care/docker-compose.override.yml
+  - cd /opt/ckd-care && docker compose up -d --build
