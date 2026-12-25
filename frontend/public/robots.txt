@@ -1,0 +1,4 @@
+# Public pages (sign-in, request access) may be indexed; the API and all clinical data sit behind a login.
+User-agent: *
+Allow: /
+Disallow: /api/
